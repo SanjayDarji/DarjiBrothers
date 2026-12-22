@@ -386,3 +386,18 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px); text-align: center;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Stitching rates */
+.rates { padding: 72px 0; }
+.rate-grid { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+@media (min-width: 760px) { .rate-grid { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+.rate-card { background: #fff; border: 1px solid var(--line, #e6e2da); overflow: hidden; }
+.rate-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.rate-info { padding: 12px 14px 16px; }
+.rate-info h3 { font-size: var(--t-sm, 15px); font-weight: 500; line-height: 1.35; margin: 0 0 6px; }
+.rate-price { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.45rem; margin: 0; color: var(--ink); }
+.rate-list { list-style: none; margin: 24px auto 0; padding: 0; max-width: 640px; }
+.rate-list li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line, #e6e2da); }
+.rate-list strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; font-weight: 500; }
+.rate-note { text-align: center; margin: 22px 0 0; color: var(--ink-2); font-size: var(--t-sm, 15px); }
+.rate-note a { color: inherit; }
