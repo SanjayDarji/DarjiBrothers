@@ -60,7 +60,8 @@
   const DEFAULT_STORY = [
     { when: '50 years ago', title: 'Where it began', text: 'Darji Brothers started with a sewing machine and a measuring tape, stitching clothes to measure for customers who came back year after year.' },
     { when: 'Over the years', title: 'Learning every fit', text: 'Five decades of stitching taught us that a good outfit starts with the right measurements. Every size from S to XXXXL is still cut and stitched in-house.' },
-    { when: 'Today', title: 'Kurtis, co-ord sets and custom outfits', text: 'Today we make premium ladies’ wear, from everyday kurtis to festive anarkalis, and take orders on WhatsApp so you can shop from home.' }
+    { when: 'Today', title: 'Designer blouses and dresses', text: 'Today we are designer blouse and dress specialists, and we also make kurtis and co-ord sets, all stitched to your measurements.' },
+    { when: 'Now open', title: 'Our new home on Gurukul Road', text: 'Visit us at 13, Gokul Complex, B, Swami Vivekanand Marg, Gurukul Road, Ahmedabad. Bought a saree from Gurukul? We will stitch the blouse for it.' }
   ];
 
   function defaultSettings() {

@@ -17,12 +17,14 @@ window.DARJI_CONFIG = {
   WHATSAPP: "918980223301",          // country code + number, digits only
   INSTAGRAM: "darjibrothers",
   EMAIL: "darjibrother25@gmail.com",
-  ADDRESS: "173/2068 Pratiksha App., Sola Road, Naranpura, Ahmedabad – 380063",
+  ADDRESS: "13, Gokul Complex, B, Swami Vivekanand Marg, Gurukul Road, Ahmedabad, Gujarat",
+  // Second phone number shown next to WhatsApp (country code + number, digits only)
+  PHONE2: "919662482377",
 
   // Your logo. Put the file in the images folder (for example images/logo.png,
   // white logo on a transparent or black background works best) and write its path here.
   // Leave empty to use the built-in DB monogram.
-  LOGO: "",
+  LOGO: "images/logo.png",
 
   // Name of the storage bucket created by supabase/setup.sql
   BUCKET: "product-images",

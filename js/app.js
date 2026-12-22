@@ -88,8 +88,18 @@
     return num.length === 12 && num.startsWith('91') ? `+91 ${num.slice(2, 7)} ${num.slice(7)}` : '+' + num;
   }
 
+  function phone2() { return String((window.DARJI_CONFIG || {}).PHONE2 || '').replace(/\D/g, ''); }
+  function prettyDigits(num) { return num.length === 12 && num.startsWith('91') ? `+91 ${num.slice(2, 7)} ${num.slice(7)}` : '+' + num; }
+
   function applySettings() {
     const s = state.settings;
+    const p2 = phone2();
+    $('#contactCallRow').hidden = !p2;
+    if (p2) {
+      $('#contactCall').textContent = prettyDigits(p2);
+      $('#contactCall').href = $('#contactCallBtn').href = 'tel:+' + p2;
+      $('#contactCallMain').href = 'tel:+' + waNumber();
+    }
     $('#contactWa').textContent = prettyNumber();
     $('#contactWa').href = waLink('Hello Darji Brothers, I have a question.');
     $('#contactWaOpen').href = waLink('Hello Darji Brothers, I have a question.');
@@ -547,6 +557,7 @@
     $('#footerContacts').replaceChildren(
       ig ? el('a', { href: 'https://instagram.com/' + ig, target: '_blank', rel: 'noopener', text: 'Instagram @' + ig }) : null,
       el('a', { href: waLink('Hello Darji Brothers, I have a question.'), target: '_blank', rel: 'noopener', text: 'WhatsApp ' + prettyNumber() }),
+      phone2() ? el('a', { href: 'tel:+' + phone2(), text: 'Call ' + prettyDigits(phone2()) }) : null,
       s.email ? el('a', { href: 'mailto:' + s.email, text: s.email }) : null
     );
   }

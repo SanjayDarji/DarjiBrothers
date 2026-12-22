@@ -54,6 +54,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hero-inner { display: grid; justify-items: center; text-align: center; gap: 18px; }
 .hero h1 { font-size: var(--t-hero); font-weight: 500; letter-spacing: .01em; line-height: 1.05; }
 .hero-tagline { text-transform: uppercase; letter-spacing: .2em; font-size: var(--t-sm); color: var(--ink-2); margin-bottom: 14px; }
+.hero-guj { font-family: 'Hind Vadodara', sans-serif; font-size: calc(var(--t-sm) * 1.25); color: var(--ink-2); margin: -4px 0 22px; }
 .btn-wide { min-width: 200px; min-height: 56px; font-size: var(--t-md); }
 
 .promise-list { list-style: none; margin: clamp(40px, 6vw, 56px) auto 0; padding-block: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 1040px; }
