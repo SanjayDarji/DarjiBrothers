@@ -775,6 +775,18 @@
     bind();
     initComposer();
     renderBagCount();
+    // Show the last loaded collection straight away, then refresh it from the database.
+    const CACHE_KEY = 'darji.cache.v1';
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { cached = null; }
+    if (cached && Array.isArray(cached.products) && cached.products.length) {
+      try {
+        state.products = cached.products; state.settings = cached.settings || {};
+        applySettings(); renderChips(); renderSizeFilter(); renderGrid(); renderArrivals(); renderCategoryTiles();
+      } catch (e) { console.warn(e); }
+    } else {
+      $('#productGrid').replaceChildren(el('p', { class: 'loading', text: 'Loading the collection…' }));
+    }
     try {
       state.db = await S.connect();
       const [products, settings, offer] = await Promise.all([
@@ -784,6 +796,9 @@
       ]);
       state.products = products.filter(p => p.visible);
       state.settings = settings;
+      if (state.db.mode === 'supabase') {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ products: state.products, settings, at: Date.now() })); } catch (e) { /* storage full: ignore */ }
+      }
       applySettings();
       startOffer(offer);
       setInterval(renderHours, 60000);
@@ -804,6 +819,7 @@
       routeFromHash();
     } catch (err) {
       console.error(err);
+      if (cached && cached.products && cached.products.length) return;   // keep showing the saved collection
       state.settings = await Promise.resolve({ whatsapp: (window.DARJI_CONFIG || {}).WHATSAPP, instagram: (window.DARJI_CONFIG || {}).INSTAGRAM, email: (window.DARJI_CONFIG || {}).EMAIL });
       applySettings();
       $('#productGrid').replaceChildren(el('p', { class: 'loading', text: 'The collection could not load. Check your connection and refresh the page, or message us on WhatsApp.' }));

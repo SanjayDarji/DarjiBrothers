@@ -24,7 +24,7 @@ window.DARJI_CONFIG = {
   // Your logo. Put the file in the images folder (for example images/logo.png,
   // white logo on a transparent or black background works best) and write its path here.
   // Leave empty to use the built-in DB monogram.
-  LOGO: "images/logo.png?v=20261222b",
+  LOGO: "images/logo.png?v=20261223a",
 
   // Name of the storage bucket created by supabase/setup.sql
   BUCKET: "product-images",

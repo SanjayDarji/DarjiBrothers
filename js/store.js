@@ -5,7 +5,12 @@
  */
 (function () {
   const CFG = window.DARJI_CONFIG || {};
-  const SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.3/dist/umd/supabase.js';
+  // Local copy first (fast, never blocked), then two public CDNs as backups.
+  const SUPABASE_SOURCES = [
+    'js/vendor/supabase.js?v=2.99.3',
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.3/dist/umd/supabase.js',
+    'https://unpkg.com/@supabase/supabase-js@2.99.3/dist/umd/supabase.js'
+  ];
   const LS_PRODUCTS = 'darji.demo.products';
   const LS_OFFERS = 'darji.demo.offers';
   const LS_SETTINGS = 'darji.demo.settings';
@@ -21,14 +26,33 @@
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   };
 
-  function loadScript(src) {
+  function loadScript(src, ms = 15000) {
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
+      const t = setTimeout(() => { s.remove(); reject(new Error('Timed out loading ' + src)); }, ms);
       s.src = src; s.async = true;
-      s.onload = resolve;
-      s.onerror = () => reject(new Error('Could not load ' + src));
+      s.onload = () => { clearTimeout(t); resolve(); };
+      s.onerror = () => { clearTimeout(t); s.remove(); reject(new Error('Could not load ' + src)); };
       document.head.appendChild(s);
     });
+  }
+  async function loadSupabase() {
+    let last;
+    for (const src of SUPABASE_SOURCES) {
+      if (window.supabase) return;
+      try { await loadScript(src); if (window.supabase) return; } catch (e) { last = e; console.warn(e.message); }
+    }
+    throw last || new Error('Could not load the database library');
+  }
+  // Retries a slow or failed request (for example the first visit after the free database has been idle).
+  async function withRetry(fn, tries = 3, ms = 12000) {
+    let last;
+    for (let i = 0; i < tries; i++) {
+      try {
+        return await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('Request timed out')), ms))]);
+      } catch (e) { last = e; await new Promise(r => setTimeout(r, 800 * (i + 1))); }
+    }
+    throw last;
   }
 
   function normalise(p) {
@@ -193,7 +217,7 @@
     mode: 'supabase',
     client: null,
     async init() {
-      if (!window.supabase) await loadScript(SUPABASE_CDN);
+      await loadSupabase();
       this.client = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
       return this;
     },
@@ -201,8 +225,8 @@
     async listProducts() {
       // Row Level Security hides unpublished products from visitors
       // and shows everything to a signed-in admin.
-      const data = this._check(await this.client.from('products').select('*')
-        .order('sort_order', { ascending: true }).order('created_at', { ascending: false }));
+      const data = this._check(await withRetry(() => this.client.from('products').select('*')
+        .order('sort_order', { ascending: true }).order('created_at', { ascending: false })));
       return data.map(normalise);
     },
     async saveProduct(p) {
@@ -237,7 +261,7 @@
       return this.client.storage.from(CFG.BUCKET).getPublicUrl(path).data.publicUrl;
     },
     async getSettings() {
-      const { data } = await this.client.from('store_settings').select('*').eq('id', 1).maybeSingle();
+      const { data } = await withRetry(() => this.client.from('store_settings').select('*').eq('id', 1).maybeSingle());
       return mergeSettings(data);
     },
     async saveSettings(s) {
